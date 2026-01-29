@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Hiring Bot</title>
+
+  <style>
+    body { font-family: Arial; max-width: 420px; margin: 40px auto; }
+    #chat { border:1px solid #ccc; height:420px; overflow:auto; padding:10px; }
+    .bot { background:#eee; padding:8px; margin:5px; border-radius:8px; width:fit-content; }
+    .user { background:#cfe9ff; padding:8px; margin:5px; border-radius:8px; width:fit-content; margin-left:auto; }
+    input { width:70%; padding:6px; }
+  </style>
+</head>
+
+<body>
+
+<h3>Hiring Bot</h3>
+
+<div id="chat"></div>
+
+<input id="msg" placeholder="type here..." />
+<button onclick="send()">Send</button>
+
+<script>
+const chat = document.getElementById("chat");
+
+let step = 0;
+let candidateId = null;
+let jobId = null;
+let answers = [];
+
+function bot(t){ chat.innerHTML += `<div class="bot">${t}</div>`; }
+function user(t){ chat.innerHTML += `<div class="user">${t}</div>`; }
+
+async function send(){
+
+  const box = document.getElementById("msg");
+  const text = box.value.trim();
+  if(!text) return;
+
+  box.value = "";
+  user(text);
+
+  const res = await fetch("/api/identify", {
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body: JSON.stringify({
+      step,
+      text,
+      candidateId,
+      jobId,
+      answers
+    })
+  });
+
+  const data = await res.json();
+
+  if(data.candidateId) candidateId = data.candidateId;
+  if(data.jobId) jobId = data.jobId;
+  if(data.answers) answers = data.answers;
+  if(data.step !== undefined) step = data.step;
+
+  bot(data.reply);
+}
+
+bot("Hi 👋 Enter your email or phone to begin");
+</script>
+
+</body>
+</html>
